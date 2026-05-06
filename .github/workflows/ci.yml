@@ -1,0 +1,32 @@
+name: Docs
+
+on: [push, workflow_dispatch]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required documents exist
+        run: |
+          test -f README.md
+          test -f architecture/overview.md
+          test -f adr/0001-event-driven-order-lifecycle.md
+          test -f adr/0002-extract-payments-from-monolith.md
+          test -f adr/0003-go-for-high-throughput-services.md
+          test -f oncall/runbook.md
+          test -f oncall/escalation.md
+          test -f teams.md
+          echo "All handbook documents present."
+
+      - name: Content checks
+        run: |
+          grep -q '## Service inventory' architecture/overview.md
+          grep -q 'orders-api' architecture/overview.md
+          grep -qi 'status' adr/0001-event-driven-order-lifecycle.md
+          grep -q 'SEV-1' oncall/escalation.md
+          for f in adr/*.md; do
+            grep -q '^# ADR-' "$f" || (echo "$f missing ADR title" && exit 1)
+          done
+          echo "Content checks passed."
